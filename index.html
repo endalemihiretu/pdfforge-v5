@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="description" content="PDF Forge — Enterprise AI PDF Platform. Merge, split, compress, edit, redact, sign, OCR and more."/>
+<title>PDF Forge — Enterprise AI PDF Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;--surface:#111118;--surface2:#16161f;--surface3:#1d1d28;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --text:#f0f0f8;--text2:#9090a8;--text3:#5a5a72;
+  --accent:#6c63ff;--accent2:#8b84ff;--accent3:rgba(108,99,255,0.15);
+  --green:#22c55e;--amber:#f59e0b;--red:#ef4444;--teal:#14b8a6;--pink:#ec4899;--orange:#f97316;
+  --r-sm:8px;--r-md:12px;--r-lg:16px;--r-xl:24px;
+  --sh:0 4px 24px rgba(0,0,0,0.4);
+  --font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;--font-mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button{font-family:var(--font-body);cursor:pointer;border:none;outline:none}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+input,select,textarea{font-family:var(--font-body)}
+.app{display:flex;flex-direction:column;min-height:100vh}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+/* NAV */
+.nav{position:sticky;top:0;z-index:100;height:64px;display:flex;align-items:center;padding:0 clamp(16px,4vw,48px);background:rgba(10,10,15,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-in{max-width:1280px;margin:0 auto;width:100%;display:flex;align-items:center;gap:28px}
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer;flex-shrink:0}
+.logo-mark{width:34px;height:34px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 0 20px rgba(108,99,255,0.4)}
+.logo-text{font-family:var(--font-head);font-size:18px;font-weight:700}
+.logo-text em{color:var(--accent2);font-style:normal}
+.nav-cats{display:flex;gap:2px;flex:1}
+.nav-cat{background:none;color:var(--text2);font-size:13px;font-weight:500;padding:6px 12px;border-radius:var(--r-sm);transition:all 0.15s}
+.nav-cat:hover{background:var(--surface2);color:var(--text)}
+.nav-r{display:flex;align-items:center;gap:14px;margin-left:auto;flex-shrink:0}
+.sys-dot{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text3)}
+.sys-pulse{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.2);opacity:0.7}}
+.nav-btn{background:var(--accent);color:#fff;font-size:13px;font-weight:600;padding:8px 18px;border-radius:var(--r-sm);transition:all 0.15s}
+.nav-btn:hover{background:var(--accent2);transform:translateY(-1px)}
+/* HERO */
+.hero{position:relative;padding:100px clamp(16px,4vw,48px) 80px;text-align:center;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(108,99,255,0.12),transparent 70%);pointer-events:none}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;opacity:0.5}
+.hero-in{position:relative;max-width:820px;margin:0 auto}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--accent3);border:1px solid rgba(108,99,255,0.3);border-radius:20px;padding:6px 16px;font-size:12px;font-weight:600;color:var(--accent2);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:32px}
+.hero-h{font-family:var(--font-head);font-size:clamp(40px,6vw,72px);font-weight:800;line-height:1.05;letter-spacing:-0.03em;margin-bottom:20px;background:linear-gradient(135deg,#fff 40%,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:clamp(15px,2vw,19px);color:var(--text2);max-width:560px;margin:0 auto 44px;line-height:1.7}
+.hero-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:56px}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;padding:14px 28px;border-radius:var(--r-md);transition:all 0.2s;box-shadow:0 0 30px rgba(108,99,255,0.35)}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-2px);box-shadow:0 4px 40px rgba(108,99,255,0.45)}
+.btn-secondary{display:inline-flex;align-items:center;gap:8px;background:var(--surface2);color:var(--text);font-size:15px;font-weight:500;padding:14px 28px;border-radius:var(--r-md);border:1px solid var(--border2);transition:all 0.2s}
+.btn-secondary:hover{background:var(--surface3);border-color:var(--accent);transform:translateY(-2px)}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;max-width:680px;margin:0 auto}
+.h-stat{background:var(--surface);padding:20px 16px;text-align:center}
+.h-stat-n{font-family:var(--font-head);font-size:24px;font-weight:700;color:var(--accent2);margin-bottom:4px}
+.h-stat-l{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;font-weight:500}
+/* CATEGORY STRIP */
+.cat-strip{background:var(--surface);border-bottom:1px solid var(--border);padding:0 clamp(16px,4vw,48px);position:sticky;top:64px;z-index:90;overflow-x:auto}
+.cat-strip::-webkit-scrollbar{height:0}
+.cat-in{max-width:1280px;margin:0 auto;display:flex;gap:4px;padding:8px 0}
+.cat-tab{display:flex;align-items:center;gap:7px;background:none;color:var(--text2);font-size:13px;font-weight:500;padding:8px 16px;border-radius:var(--r-sm);white-space:nowrap;transition:all 0.15s;border:1px solid transparent}
+.cat-tab:hover{color:var(--text);background:var(--surface2)}
+.cat-tab.active{color:var(--text);background:var(--surface2);border-color:var(--border2)}
+.cat-tab-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+/* TOOL GRID */
+.tools-section{padding:clamp(40px,6vw,80px) clamp(16px,4vw,48px)}
+.sec-in{max-width:1280px;margin:0 auto}
+.sec-eyebrow{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);margin-bottom:10px}
+.sec-h{font-family:var(--font-head);font-size:clamp(22px,3vw,34px);font-weight:700;letter-spacing:-0.02em;margin-bottom:10px}
+.sec-sub{font-size:15px;color:var(--text2);line-height:1.65;max-width:500px;margin-bottom:28px}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.tool-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:22px 20px;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.tool-card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,0.4)}
+.tool-card.nf{border-color:rgba(108,99,255,0.2)}
+.tc-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:14px;flex-shrink:0}
+.tc-name{font-family:var(--font-head);font-size:14px;font-weight:700;margin-bottom:6px;letter-spacing:-0.01em}
+.tc-desc{font-size:12px;color:var(--text2);line-height:1.5;flex:1}
+.tc-tags{display:flex;gap:5px;margin-top:12px;flex-wrap:wrap}
+.tc-tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:4px;letter-spacing:0.04em}
+.tag-new{background:rgba(108,99,255,0.15);color:var(--accent2);border:1px solid rgba(108,99,255,0.25)}
+.tag-ai{background:rgba(236,72,153,0.12);color:var(--pink);border:1px solid rgba(236,72,153,0.2)}
+.tag-visual{background:rgba(20,184,166,0.1);color:var(--teal);border:1px solid rgba(20,184,166,0.2)}
+.ico-v{background:rgba(108,99,255,0.12);color:var(--accent2)}
+.ico-g{background:rgba(34,197,94,0.1);color:var(--green)}
+.ico-r{background:rgba(239,68,68,0.1);color:var(--red)}
+.ico-a{background:rgba(245,158,11,0.1);color:var(--amber)}
+.ico-t{background:rgba(20,184,166,0.1);color:var(--teal)}
+.ico-p{background:rgba(236,72,153,0.1);color:var(--pink)}
+.ico-b{background:rgba(59,130,246,0.1);color:#60a5fa}
+/* AI BANNER */
+.ai-banner{margin:0 clamp(16px,4vw,48px) 60px;border-radius:var(--r-xl);background:linear-gradient(135deg,var(--surface2),var(--surface3));border:1px solid var(--border2);overflow:hidden;position:relative}
+.ai-banner-bg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 100% at 100% 50%,rgba(236,72,153,0.08),transparent 60%),radial-gradient(ellipse 40% 80% at 0% 50%,rgba(108,99,255,0.08),transparent 60%);pointer-events:none}
+.ai-banner-in{position:relative;max-width:1280px;margin:0 auto;padding:48px clamp(24px,4vw,64px);display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center}
+.ab-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(236,72,153,0.1);border:1px solid rgba(236,72,153,0.2);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:600;color:var(--pink);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:16px}
+.ab-h{font-family:var(--font-head);font-size:clamp(20px,3vw,30px);font-weight:700;letter-spacing:-0.02em;margin-bottom:12px}
+.ab-sub{font-size:14px;color:var(--text2);line-height:1.6;max-width:480px}
+.ai-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.ai-chip{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:500;color:var(--text2)}
+/* WORKSPACE */
+.ws{max-width:760px;margin:0 auto;padding:48px clamp(16px,3vw,32px) 96px}
+.ws-back{display:flex;align-items:center;gap:8px;color:var(--text2);font-size:13px;font-weight:500;background:none;margin-bottom:28px;transition:color 0.15s;padding:0}
+.ws-back:hover{color:var(--text)}
+.ws-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px}
+.ws-title{font-family:var(--font-head);font-size:28px;font-weight:700;letter-spacing:-0.02em;margin-bottom:6px}
+.ws-subtitle{font-size:14px;color:var(--text2);line-height:1.5;margin-bottom:24px}
+/* DROPZONE */
+.dz{border:2px dashed var(--border2);border-radius:var(--r-xl);padding:52px 32px;text-align:center;cursor:pointer;transition:all 0.25s;background:var(--surface)}
+.dz:hover,.dz.drag{border-color:var(--accent);background:var(--accent3)}
+.dz-icon{width:56px;height:56px;border-radius:16px;background:var(--surface2);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:22px;transition:transform 0.2s}
+.dz:hover .dz-icon{transform:scale(1.06)}
+.dz-h{font-family:var(--font-head);font-size:17px;font-weight:600;margin-bottom:8px}
+.dz-s{font-size:13px;color:var(--text3);margin-bottom:14px}
+.dz-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.dz-chip{font-size:11px;font-weight:500;color:var(--text3);background:var(--surface2);border:1px solid var(--border);padding:3px 10px;border-radius:10px}
+/* FILE LIST */
+.file-list{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.file-row{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-md);padding:12px 14px;display:flex;align-items:center;gap:12px}
+.file-thumb{width:36px;height:44px;background:var(--accent3);border:1px solid rgba(108,99,255,0.2);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.file-info{flex:1;min-width:0}
+.file-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-size{font-size:11px;color:var(--text3);margin-top:2px;font-family:var(--font-mono)}
+.file-rm{width:28px;height:28px;border-radius:6px;background:none;border:1px solid var(--border);color:var(--text3);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;transition:all 0.15s}
+.file-rm:hover{background:rgba(239,68,68,0.1);border-color:var(--red);color:var(--red)}
+.drag-handle{color:var(--text3);font-size:14px;padding:0 4px;user-select:none}
+/* OPTIONS */
+.opts{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-md);padding:18px 20px;margin-top:12px}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opt-label{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em;display:block}
+.opt-sel,.opt-inp{background:var(--surface3);border:1px solid var(--border);border-radius:var(--r-sm);padding:9px 12px;color:var(--text);font-size:13px;font-family:var(--font-body);outline:none;width:100%;transition:border-color 0.15s}
+.opt-sel:focus,.opt-inp:focus{border-color:var(--accent)}
+.opt-sel option{background:var(--surface3)}
+/* SUBMIT */
+.submit-zone{margin-top:20px}
+.btn-submit{width:100%;background:var(--accent);color:#fff;font-size:15px;font-weight:600;padding:16px;border-radius:var(--r-md);transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 0 30px rgba(108,99,255,0.25)}
+.btn-submit:hover:not(:disabled){background:var(--accent2);transform:translateY(-1px)}
+.btn-submit:disabled{opacity:0.45;cursor:not-allowed}
+.progress-bar{height:4px;background:var(--surface3);border-radius:2px;overflow:hidden;margin-top:14px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;transition:width 0.4s ease}
+/* RESULT */
+.result{background:var(--surface);border:1px solid rgba(34,197,94,0.25);border-radius:var(--r-xl);padding:36px;text-align:center;margin-top:20px}
+.result-ico{font-size:42px;margin-bottom:14px}
+.result-h{font-family:var(--font-head);font-size:22px;font-weight:700;margin-bottom:8px}
+.result-s{font-size:13px;color:var(--text2);margin-bottom:24px}
+.result-meta{display:flex;gap:12px;justify-content:center;margin-bottom:20px;flex-wrap:wrap}
+.result-chip{font-size:12px;color:var(--text2);background:var(--surface2);border:1px solid var(--border);padding:4px 12px;border-radius:10px;font-family:var(--font-mono)}
+.btn-dl{display:inline-flex;align-items:center;gap:8px;background:var(--green);color:#fff;font-size:14px;font-weight:600;padding:13px 26px;border-radius:var(--r-md);transition:all 0.15s;margin-bottom:12px}
+.btn-dl:hover{background:#16a34a;transform:translateY(-1px)}
+.btn-again{background:none;color:var(--text2);font-size:13px;padding:8px 18px;border-radius:var(--r-sm);border:1px solid var(--border);transition:all 0.15s;display:block;margin:10px auto 0;cursor:pointer}
+.btn-again:hover{background:var(--surface2);color:var(--text)}
+/* VISUAL EDITORS */
+.ped{margin-top:4px}
+.ped-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;gap:12px}
+.ped-h{font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:4px}
+.ped-s{font-size:13px;color:var(--text2)}
+.pg-pill{font-size:11px;font-weight:600;color:var(--text3);background:var(--surface2);border:1px solid var(--border);padding:4px 10px;border-radius:10px;font-family:var(--font-mono);flex-shrink:0}
+.page-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.pg-c{background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r-md);overflow:hidden;cursor:pointer;transition:all 0.15s;user-select:none}
+.pg-c:hover{border-color:var(--border2);transform:translateY(-2px)}
+.pg-c.sel{border-color:var(--accent);background:var(--accent3)}
+.pg-c.dragging{opacity:0.35}
+.pg-c.drag-ov{border-color:var(--accent2)}
+.pg-thumb{width:100%;aspect-ratio:0.707;background:var(--surface3);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.pg-thumb img{width:100%;height:100%;object-fit:cover}
+.pg-ph{font-size:22px;opacity:0.4}
+.pg-n{font-size:10px;font-weight:600;color:var(--text2);text-align:center;padding:6px 4px}
+.pg-del-badge{position:absolute;inset:0;background:rgba(239,68,68,0.7);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;letter-spacing:0.06em}
+.pg-chk{position:absolute;top:6px;right:6px;width:20px;height:20px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:700}
+.rot-badge{position:absolute;top:5px;right:5px;background:rgba(108,99,255,0.9);color:#fff;font-size:9px;font-weight:700;padding:2px 5px;border-radius:4px}
+.rotate-btns{position:absolute;bottom:0;left:0;right:0;display:flex}
+.rot-btn{flex:1;background:rgba(0,0,0,0.55);color:#fff;font-size:14px;padding:5px;transition:background 0.15s;border:none;cursor:pointer}
+.rot-btn:hover{background:rgba(108,99,255,0.65)}
+.ped-tb{display:flex;align-items:center;justify-content:space-between;margin-top:16px;gap:10px;flex-wrap:wrap}
+.tb-l{display:flex;gap:8px}
+.btn-sel{background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-size:12px;font-weight:600;padding:7px 14px;border-radius:var(--r-sm);transition:all 0.15s;cursor:pointer}
+.btn-sel:hover{background:var(--surface3)}
+.btn-des{background:none;border:1px solid var(--border);color:var(--text2);font-size:12px;font-weight:500;padding:7px 14px;border-radius:var(--r-sm);transition:all 0.15s;cursor:pointer}
+.btn-des:hover{border-color:var(--red);color:var(--red)}
+.btn-del-sel{background:var(--red);color:#fff;font-size:13px;font-weight:600;padding:9px 18px;border-radius:var(--r-sm);transition:all 0.15s;cursor:pointer}
+.btn-del-sel:disabled{opacity:0.4;cursor:not-allowed}
+.btn-del-sel:not(:disabled):hover{background:#dc2626}
+.btn-apply{width:100%;margin-top:16px;background:var(--accent);color:#fff;font-size:14px;font-weight:600;padding:13px;border-radius:var(--r-md);transition:all 0.15s;cursor:pointer}
+.btn-apply:disabled{opacity:0.4;cursor:not-allowed}
+.btn-apply:not(:disabled):hover{background:var(--accent2)}
+.reorder-tip{text-align:center;font-size:12px;color:var(--text3);padding:10px;margin-top:6px}
+.skel{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden}
+.sk-b{height:100px;background:linear-gradient(90deg,var(--surface2),var(--surface3),var(--surface2));background-size:200% 100%;animation:shimmer 1.5s infinite}
+.sk-f{height:28px;background:var(--surface2)}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+/* SECURITY OPTIONS */
+.perm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.perm-row{display:flex;align-items:center;justify-content:space-between;background:var(--surface3);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 14px}
+.perm-label{font-size:13px;font-weight:500}
+.toggle{width:36px;height:20px;border-radius:10px;background:var(--surface2);border:1px solid var(--border2);cursor:pointer;position:relative;transition:background 0.2s;flex-shrink:0}
+.toggle.on{background:var(--accent)}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform 0.2s}
+.toggle.on::after{transform:translateX(16px)}
+/* AI */
+.ai-panel{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;margin-top:16px}
+.ai-result{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-md);padding:16px;margin-top:12px;font-size:14px;line-height:1.75;color:var(--text);white-space:pre-wrap;max-height:400px;overflow-y:auto}
+.chat-msgs{max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+.chat-msg{padding:12px 14px;border-radius:var(--r-md);font-size:14px;line-height:1.6;max-width:90%}
+.chat-user{background:var(--accent3);border:1px solid rgba(108,99,255,0.2);align-self:flex-end}
+.chat-ai{background:var(--surface2);border:1px solid var(--border);align-self:flex-start}
+.chat-inp-row{display:flex;gap:8px}
+.chat-inp{flex:1;background:var(--surface3);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 14px;color:var(--text);font-size:14px;outline:none;transition:border-color 0.15s}
+.chat-inp:focus{border-color:var(--accent)}
+.chat-send{background:var(--accent);color:#fff;padding:10px 16px;border-radius:var(--r-sm);font-size:13px;font-weight:600;flex-shrink:0;transition:background 0.15s;cursor:pointer}
+.chat-send:hover:not(:disabled){background:var(--accent2)}
+.chat-send:disabled{opacity:0.5;cursor:not-allowed}
+.ai-thinking{display:flex;gap:5px;align-items:center;padding:6px 0}
+.ai-dot{width:7px;height:7px;border-radius:50%;background:var(--accent2);animation:aiDot 1.4s ease-in-out infinite}
+.ai-dot:nth-child(2){animation-delay:0.2s}
+.ai-dot:nth-child(3){animation-delay:0.4s}
+@keyframes aiDot{0%,80%,100%{transform:scale(0.6);opacity:0.4}40%{transform:scale(1);opacity:1}}
+/* COMPARE */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.diff-page{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-md);padding:12px}
+.diff-page-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.diff-page-num{font-family:var(--font-mono);font-size:11px;color:var(--text3);font-weight:600}
+.diff-sim{font-size:11px;padding:2px 8px;border-radius:8px;font-weight:600}
+.diff-sim.good{background:rgba(34,197,94,0.1);color:var(--green)}
+.diff-sim.bad{background:rgba(239,68,68,0.1);color:var(--red)}
+.diff-change{font-size:12px;padding:6px 10px;border-radius:6px;margin-bottom:4px;font-family:var(--font-mono);line-height:1.4;word-break:break-all}
+.diff-add{background:rgba(34,197,94,0.08);border-left:2px solid var(--green);color:rgba(34,197,94,0.9)}
+.diff-rem{background:rgba(239,68,68,0.08);border-left:2px solid var(--red);color:rgba(239,68,68,0.9)}
+.diff-chg{background:rgba(245,158,11,0.08);border-left:2px solid var(--amber);color:rgba(245,158,11,0.9)}
+.diff-stats{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.diff-chip{font-size:12px;padding:4px 12px;border-radius:10px;font-weight:600}
+/* IMAGE UPLOADER */
+.img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;margin-top:12px}
+.img-thumb-box{position:relative;aspect-ratio:1;border-radius:var(--r-sm);overflow:hidden;background:var(--surface2);border:1px solid var(--border)}
+.img-thumb-box img{width:100%;height:100%;object-fit:cover}
+.img-thumb-rm{position:absolute;top:4px;right:4px;width:20px;height:20px;background:rgba(239,68,68,0.9);border-radius:50%;font-size:10px;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700}
+/* TOAST */
+.toasts{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-md);padding:14px 16px;display:flex;align-items:flex-start;gap:12px;box-shadow:var(--sh);min-width:260px;max-width:340px;animation:slideIn 0.25s ease}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.toast-ico{font-size:18px;flex-shrink:0;margin-top:1px}
+.toast-h{font-size:13px;font-weight:600;margin-bottom:2px}
+.toast-m{font-size:12px;color:var(--text2)}
+/* COMING SOON MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.cs-modal{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r-xl);padding:40px 36px;max-width:400px;width:100%;text-align:center}
+.cs-ico{font-size:48px;margin-bottom:16px}
+.cs-h{font-family:var(--font-head);font-size:22px;font-weight:700;margin-bottom:10px}
+.cs-sub{font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:20px}
+.cs-eta{font-size:12px;font-weight:700;color:var(--amber);background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);padding:6px 16px;border-radius:10px;display:inline-block;margin-bottom:20px}
+.cs-close{background:var(--accent);color:#fff;font-size:14px;font-weight:600;padding:11px 28px;border-radius:var(--r-sm);width:100%;transition:background 0.15s;cursor:pointer}
+.cs-close:hover{background:var(--accent2)}
+/* FOOTER */
+footer{background:var(--surface);border-top:1px solid var(--border);padding:60px clamp(16px,4vw,48px) 32px;margin-top:auto}
+.ft-in{max-width:1280px;margin:0 auto}
+.ft-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:40px}
+.ft-brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ft-logo{width:28px;height:28px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px}
+.ft-word{font-family:var(--font-head);font-size:16px;font-weight:700}
+.ft-tag{font-size:13px;color:var(--text3);line-height:1.6;max-width:240px}
+.ft-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin-bottom:16px}
+.ft-col ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.ft-col a{font-size:13px;color:var(--text2);transition:color 0.15s}
+.ft-col a:hover{color:var(--text)}
+.ft-bot{border-top:1px solid var(--border);padding-top:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.ft-copy{font-size:12px;color:var(--text3)}
+.ft-copy span{color:var(--accent2)}
+.ft-badges{display:flex;gap:8px}
+.ft-badge{font-size:11px;color:var(--text3);background:var(--surface2);border:1px solid var(--border);padding:3px 9px;border-radius:6px}
+/* TRUST CARDS */
+.trust-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.trust-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:24px 20px}
+.trust-ico{font-size:28px;margin-bottom:12px}
+.trust-t{font-family:var(--font-head);font-weight:700;font-size:15px;margin-bottom:8px}
+.trust-d{font-size:13px;color:var(--text2);line-height:1.6}
+@media(max-width:900px){.ft-top{grid-template-columns:1fr 1fr}.ai-banner-in{grid-template-columns:1fr}.nav-cats{display:none}.opt-grid{grid-template-columns:1fr}.perm-grid{grid-template-columns:1fr}.compare-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.ft-top{grid-template-columns:1fr}.hero-stats{grid-template-columns:1fr 1fr}.tool-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useCallback,useRef,useMemo}=React;
+const API=window.location.origin;
+const fmtB=b=>{if(!b&&b!==0)return'';const u=['B','KB','MB','GB'];let i=0;while(b>=1024&&i<u.length-1){b/=1024;i++;}return`${b.toFixed(1)} ${u[i]}`};
+
+const CATEGORIES=[
+  {id:'all',label:'All Tools',color:'#6c63ff'},
+  {id:'organize',label:'Organize PDF',color:'#60a5fa'},
+  {id:'convert',label:'Convert PDF',color:'#22c55e'},
+  {id:'security',label:'Security',color:'#ef4444'},
+  {id:'ai',label:'AI Tools',color:'#ec4899'},
+];
+
+const ALL_TOOLS=[
+  {id:'merge',cat:'organize',name:'Merge PDFs',icon:'⊕',color:'ico-b',desc:'Combine multiple PDFs into one document.',endpoint:'/api/merge-pdf',multi:true,outExt:'.pdf',visual:null,tags:[]},
+  {id:'split',cat:'organize',name:'Split PDF',icon:'✂',color:'ico-v',desc:'Visually select and extract specific pages.',endpoint:'/api/split-pdf',multi:false,outExt:'.pdf',visual:'split',tags:['visual']},
+  {id:'delete',cat:'organize',name:'Delete Pages',icon:'🗑',color:'ico-r',desc:'Click thumbnails to permanently remove pages.',endpoint:'/api/delete-pages',multi:false,outExt:'.pdf',visual:'delete',tags:['visual']},
+  {id:'reorder',cat:'organize',name:'Reorder Pages',icon:'⇅',color:'ico-b',desc:'Drag thumbnails into your desired page order.',endpoint:'/api/reorder-pdf',multi:false,outExt:'.pdf',visual:'reorder',tags:['visual']},
+  {id:'rotate',cat:'organize',name:'Rotate Pages',icon:'↻',color:'ico-g',desc:'Rotate individual pages with live visual controls.',endpoint:'/api/rotate-pdf',multi:false,outExt:'.pdf',visual:'rotate',tags:['visual']},
+  {id:'page-numbers',cat:'organize',name:'Page Numbers',icon:'#',color:'ico-b',desc:'Stamp customizable page numbers on every page.',endpoint:'/api/add-page-numbers',multi:false,outExt:'.pdf',visual:null,tags:['new']},
+  {id:'crop',cat:'organize',name:'Crop PDF',icon:'⊡',color:'ico-a',desc:'Crop and resize page margins to any size.',endpoint:'/api/crop-pdf',multi:false,outExt:'.pdf',visual:null,tags:['new']},
+  {id:'repair',cat:'organize',name:'Repair PDF',icon:'🔧',color:'ico-g',desc:'Recover and fix corrupt or damaged PDF files.',endpoint:'/api/repair-pdf',multi:false,outExt:'.pdf',visual:null,tags:['new']},
+  {id:'compare',cat:'organize',name:'Compare PDFs',icon:'⇔',color:'ico-t',desc:'Text diff to highlight changes between two versions.',endpoint:'/api/compare-pdf',multi:'compare',outExt:null,visual:null,tags:['new']},
+  {id:'compress',cat:'convert',name:'Compress PDF',icon:'⚡',color:'ico-a',desc:'Real image resampling — 40–99% size reduction.',endpoint:'/api/compress-pdf',multi:false,outExt:'.pdf',visual:null,tags:[]},
+  {id:'pdf-to-word',cat:'convert',name:'PDF to Word',icon:'📝',color:'ico-b',desc:'Convert PDF to editable DOCX preserving layout.',endpoint:'/api/pdf-to-word',multi:false,outExt:'.docx',visual:null,tags:[]},
+  {id:'pdf-to-images',cat:'convert',name:'PDF to Images',icon:'🖼',color:'ico-g',desc:'Export every page as PNG, JPG or WebP.',endpoint:'/api/pdf-to-images',multi:false,outExt:'.zip',visual:null,tags:[]},
+  {id:'img-to-pdf',cat:'convert',name:'Images to PDF',icon:'📸',color:'ico-p',desc:'Batch convert images (JPG, PNG, WebP) to PDF.',endpoint:'/api/images-to-pdf',multi:'img',outExt:'.pdf',visual:null,tags:[]},
+  {id:'protect',cat:'security',name:'Protect PDF',icon:'🔐',color:'ico-r',desc:'AES-256 password encryption with permission controls.',endpoint:'/api/protect-pdf',multi:false,outExt:'.pdf',visual:null,tags:['new']},
+  {id:'unlock',cat:'security',name:'Unlock PDF',icon:'🔓',color:'ico-a',desc:'Remove password protection from encrypted PDFs.',endpoint:'/api/unlock-pdf',multi:false,outExt:'.pdf',visual:null,tags:['new']},
+  {id:'watermark',cat:'security',name:'Watermark PDF',icon:'◈',color:'ico-t',desc:'Add text or image watermarks with full opacity control.',endpoint:'/api/watermark-pdf',multi:false,outExt:'.pdf',visual:null,tags:['new']},
+  {id:'redact',cat:'security',name:'Redact PDF',icon:'⬛',color:'ico-r',desc:'Permanently remove sensitive text — not just overlaid.',endpoint:'/api/redact-pdf',multi:false,outExt:'.pdf',visual:null,tags:['new']},
+  {id:'ai-summarize',cat:'ai',name:'AI Summarizer',icon:'✦',color:'ico-p',desc:'Executive summaries, bullets, or full analysis.',endpoint:'/api/ai/summarize',multi:false,outExt:null,visual:'ai-sum',tags:['ai']},
+  {id:'ai-chat',cat:'ai',name:'Chat with PDF',icon:'💬',color:'ico-p',desc:'Ask questions in natural language about any document.',endpoint:'/api/ai/chat',multi:false,outExt:null,visual:'ai-chat',tags:['ai']},
+  {id:'ai-extract',cat:'ai',name:'Data Extraction',icon:'⛏',color:'ico-p',desc:'Extract invoices, tables, contracts and structured fields.',endpoint:'/api/ai/invoice',multi:false,outExt:null,visual:'ai-extract',tags:['ai']},
+  {id:'ocr',cat:'ai',name:'Smart OCR',icon:'📷',color:'ico-t',desc:'Multi-language OCR on scanned PDFs with text layer.',endpoint:'/api/v2/ocr',multi:false,outExt:'.pdf',visual:null,tags:['ai']},
+];
+
+const DEF_STATS={pdfs_processed:'100M+',data_processed:'10PB+',global_users:'50,000+',uptime:'99.9%'};
+
+function useToast(){
+  const[list,setList]=useState([]);
+  const add=useCallback((icon,title,msg)=>{const id=Date.now();setList(t=>[...t,{id,icon,title,msg}]);setTimeout(()=>setList(t=>t.filter(x=>x.id!==id)),4500);},[]);
+  return[list,add];
+}
+function Toasts({list}){return <div className="toasts">{list.map(t=><div key={t.id} className="toast"><span className="toast-ico">{t.icon}</span><div><div className="toast-h">{t.title}</div><div className="toast-m">{t.msg}</div></div></div>)}</div>}
+
+function CSModal({tool,onClose}){
+  if(!tool)return null;
+  return(<div className="modal-bg" onClick={onClose}><div className="cs-modal" onClick={e=>e.stopPropagation()}>
+    <div className="cs-ico">{tool.icon}</div><div className="cs-h">{tool.name}</div>
+    <div className="cs-sub">This feature is in final development and will be live soon!</div>
+    <div className="cs-eta">🚀 Launching Soon</div>
+    <button className="cs-close" onClick={onClose}>Back to Tools</button>
+  </div></div>);
+}
+
+function Skeletons({n}){return <div className="page-grid">{Array.from({length:n||8}).map((_,i)=><div key={i} className="skel"><div className="sk-b"/><div className="sk-f"/></div>)}</div>}
+
+function useThumbs(file,toast){
+  const[thumbs,setThumbs]=useState([]);
+  const[loading,setLoading]=useState(true);
+  useEffect(()=>{
+    if(!file)return;
+    setLoading(true);setThumbs([]);
+    const fd=new FormData();fd.append('file',file);
+    fetch(`${API}/api/thumbnails`,{method:'POST',body:fd})
+      .then(r=>r.json()).then(d=>{if(d.thumbnails)setThumbs(d.thumbnails);else toast('⚠️','Preview Error','Could not render previews.');})
+      .catch(()=>toast('⚠️','Error','Could not load page previews.'))
+      .finally(()=>setLoading(false));
+  },[file]);
+  return[thumbs,loading];
+}
+
+function VisualDelete({file,onSubmit,toast}){
+  const[thumbs,loading]=useThumbs(file,toast);
+  const[sel,setSel]=useState(new Set());
+  const toggle=pg=>setSel(p=>{const n=new Set(p);n.has(pg)?n.delete(pg):n.add(pg);return n;});
+  return(<div className="ped">
+    <div className="ped-hdr"><div><div className="ped-h">Select Pages to Delete</div><div className="ped-s">Click to select · selected pages will be removed</div></div>{thumbs.length>0&&<span className="pg-pill">{thumbs.length} pages</span>}</div>
+    {loading?<Skeletons n={8}/>:<>
+      <div className="page-grid">{thumbs.map(t=><div key={t.page} className={`pg-c ${sel.has(t.page)?'sel':''}`} onClick={()=>toggle(t.page)}>
+        <div className="pg-thumb">{t.data?<img src={`data:image/jpeg;base64,${t.data}`} alt={`Page ${t.page}`}/>:<span className="pg-ph">📄</span>}
+          {sel.has(t.page)&&<div className="pg-del-badge">DELETE</div>}</div>
+        <div className="pg-n">{sel.has(t.page)?'✕ Removing':'Page '+t.page}</div>
+      </div>)}</div>
+      <div className="ped-tb">
+        <div className="tb-l"><button className="btn-sel" onClick={()=>setSel(new Set(thumbs.map(t=>t.page)))}>All</button>{sel.size>0&&<button className="btn-des" onClick={()=>setSel(new Set())}>None</button>}</div>
+        <button className="btn-del-sel" disabled={!sel.size} onClick={()=>{if(sel.size===thumbs.length){toast('⚠️','Cannot Remove All','Keep at least one page.');return;}onSubmit({pages:[...sel].join(',')});}}>🗑 Delete {sel.size>0?`${sel.size} Page${sel.size>1?'s':''}`:'Selected'}</button>
+      </div>
+    </>}
+  </div>);
+}
+
+function VisualReorder({file,onSubmit,toast}){
+  const[thumbs,loading]=useThumbs(file,toast);
+  const[order,setOrder]=useState([]);
+  const[dragIdx,setDragIdx]=useState(null);
+  const[dragOver,setDragOver]=useState(null);
+  useEffect(()=>{if(thumbs.length)setOrder(thumbs.map(t=>t.page));},[thumbs]);
+  const ordered=useMemo(()=>order.map(pg=>thumbs.find(t=>t.page===pg)).filter(Boolean),[order,thumbs]);
+  const isDefault=JSON.stringify(order)===JSON.stringify(thumbs.map(t=>t.page));
+  return(<div className="ped">
+    <div className="ped-hdr"><div><div className="ped-h">Drag Pages to Reorder</div><div className="ped-s">Drag cards into your desired sequence</div></div>{thumbs.length>0&&<span className="pg-pill">{thumbs.length} pages</span>}</div>
+    {loading?<Skeletons n={8}/>:<>
+      <div className="page-grid">{ordered.map((t,i)=><div key={t.page} className={`pg-c ${dragIdx===i?'dragging':''} ${dragOver===i&&dragIdx!==i?'drag-ov':''}`} draggable
+        onDragStart={()=>setDragIdx(i)} onDragOver={e=>{e.preventDefault();setDragOver(i);}}
+        onDrop={()=>{if(dragIdx===null||dragIdx===i){setDragIdx(null);setDragOver(null);return;}const n=[...order];const[m]=n.splice(dragIdx,1);n.splice(i,0,m);setOrder(n);setDragIdx(null);setDragOver(null);}}
+        onDragEnd={()=>{setDragIdx(null);setDragOver(null);}}>
+        <div className="pg-thumb" style={{position:'relative'}}><span style={{position:'absolute',top:5,left:5,color:'rgba(255,255,255,0.4)',fontSize:12}}>⠿</span>
+          {t.data?<img src={`data:image/jpeg;base64,${t.data}`} alt={`Page ${t.page}`} draggable={false}/>:<span className="pg-ph">📄</span>}</div>
+        <div className="pg-n">Page {t.page}</div>
+      </div>)}</div>
+      <div className="reorder-tip">⠿ Drag to rearrange · {isDefault?'Original order':'Order modified'}</div>
+      <button className="btn-apply" disabled={isDefault} onClick={()=>onSubmit({order:order.join(',')})}>⇅ Apply New Order</button>
+    </>}
+  </div>);
+}
+
+function VisualSplit({file,onSubmit,toast}){
+  const[thumbs,loading]=useThumbs(file,toast);
+  const[sel,setSel]=useState(new Set());
+  const toggle=pg=>setSel(p=>{const n=new Set(p);n.has(pg)?n.delete(pg):n.add(pg);return n;});
+  return(<div className="ped">
+    <div className="ped-hdr"><div><div className="ped-h">Select Pages to Extract</div><div className="ped-s">Selected pages will be saved as a new PDF</div></div>{thumbs.length>0&&<span className="pg-pill">{thumbs.length} pages</span>}</div>
+    {loading?<Skeletons n={8}/>:<>
+      <div className="page-grid">{thumbs.map(t=><div key={t.page} className={`pg-c ${sel.has(t.page)?'sel':''}`} onClick={()=>toggle(t.page)}>
+        <div className="pg-thumb">{t.data?<img src={`data:image/jpeg;base64,${t.data}`} alt={`Page ${t.page}`}/>:<span className="pg-ph">📄</span>}
+          {sel.has(t.page)&&<div className="pg-chk">✓</div>}</div>
+        <div className="pg-n">{sel.has(t.page)?'✓ Selected':'Page '+t.page}</div>
+      </div>)}</div>
+      <div className="ped-tb">
+        <div className="tb-l"><button className="btn-sel" onClick={()=>setSel(new Set(thumbs.map(t=>t.page)))}>All</button>{sel.size>0&&<button className="btn-des" onClick={()=>setSel(new Set())}>None</button>}</div>
+        <button className="btn-del-sel" style={{background:'var(--accent)'}} disabled={!sel.size} onClick={()=>{if(!sel.size){toast('⚠️','No Pages','Click pages to select.');return;}onSubmit({pages:[...sel].sort((a,b)=>a-b).join(',')});}}>✂ Extract {sel.size>0?`${sel.size} Page${sel.size>1?'s':''}`:'Selected'}</button>
+      </div>
+    </>}
+  </div>);
+}
+
+function VisualRotate({file,onSubmit,toast}){
+  const[thumbs,loading]=useThumbs(file,toast);
+  const[rotations,setRotations]=useState({});
+  const rotate=useCallback((pg,delta)=>setRotations(p=>{const cur=(p[pg]||0);return{...p,[pg]:((cur+delta)+360)%360}}),[]);
+  const hasChanges=Object.values(rotations).some(v=>v!==0);
+  return(<div className="ped">
+    <div className="ped-hdr"><div><div className="ped-h">Rotate Pages</div><div className="ped-s">Hover over a page to see rotation controls</div></div>{thumbs.length>0&&<span className="pg-pill">{thumbs.length} pages</span>}</div>
+    {loading?<Skeletons n={8}/>:<>
+      <div className="page-grid">{thumbs.map(t=>{
+        const rot=rotations[t.page]||0;
+        return(<div key={t.page} className={`pg-c ${rot?'sel':''}`}>
+          <div className="pg-thumb" style={{position:'relative'}}>
+            <div style={{transform:`rotate(${rot}deg)`,transition:'transform 0.3s',width:'100%',height:'100%',display:'flex',alignItems:'center',justifyContent:'center'}}>
+              {t.data?<img src={`data:image/jpeg;base64,${t.data}`} alt={`Page ${t.page}`} style={{width:'100%',height:'100%',objectFit:'cover'}}/>:<span className="pg-ph">📄</span>}
+            </div>
+            {rot!==0&&<div className="rot-badge">{rot}°</div>}
+            <div className="rotate-btns">
+              <button className="rot-btn" onClick={e=>{e.stopPropagation();rotate(t.page,-90)}}>↺</button>
+              <button className="rot-btn" onClick={e=>{e.stopPropagation();setRotations(p=>({...p,[t.page]:0}))}}>⊘</button>
+              <button className="rot-btn" onClick={e=>{e.stopPropagation();rotate(t.page,90)}}>↻</button>
+            </div>
+          </div>
+          <div className="pg-n">{rot?`${rot}° rotated`:`Page ${t.page}`}</div>
+        </div>);
+      })}</div>
+      <div className="ped-tb">
+        <div className="tb-l">
+          <button className="btn-sel" onClick={()=>{const m={};thumbs.forEach(t=>m[t.page]=90);setRotations(m);}}>All +90°</button>
+          <button className="btn-sel" onClick={()=>{const m={};thumbs.forEach(t=>m[t.page]=180);setRotations(m);}}>All 180°</button>
+          {hasChanges&&<button className="btn-des" onClick={()=>setRotations({})}>Reset</button>}
+        </div>
+        <button className="btn-del-sel" style={{background:'var(--accent)'}} disabled={!hasChanges} onClick={()=>{const f=Object.fromEntries(Object.entries(rotations).filter(([,v])=>v&&v!==0));if(!Object.keys(f).length){toast('⚠️','No Changes','Rotate at least one page.');return;}onSubmit({rotations:JSON.stringify(f)});}}>↻ Apply Rotations</button>
+      </div>
+    </>}
+  </div>);
+}
+
+function AISummarizer({file,toast}){
+  const[result,setResult]=useState(null);
+  const[loading,setLoading]=useState(false);
+  const[mode,setMode]=useState('short');
+  const run=()=>{
+    setLoading(true);setResult(null);
+    const fd=new FormData();fd.append('file',file);fd.append('mode',mode);
+    fetch(`${API}/api/ai/summarize`,{method:'POST',body:fd}).then(r=>r.json()).then(d=>{
+      if(d.coming_soon)setResult('🚀 AI Summarizer is coming soon!');
+      else setResult(d.summary||d.message||'No summary returned.');
+    }).catch(()=>toast('❌','Error','Could not connect.')).finally(()=>setLoading(false));
+  };
+  return(<div>
+    <div className="opts"><div style={{marginBottom:0}}><label className="opt-label">Summary Type</label>
+      <select className="opt-sel" style={{marginTop:6,width:'100%'}} value={mode} onChange={e=>setMode(e.target.value)}>
+        <option value="short">Short Summary</option><option value="bullet">Bullet Points</option><option value="executive">Executive Summary</option>
+      </select></div></div>
+    <div className="submit-zone"><button className="btn-submit" disabled={!file||loading} onClick={run}>{loading?'✦ Analyzing…':'✦ Generate Summary'}</button></div>
+    {result&&<div className="ai-panel"><div className="ai-result">{result}</div></div>}
+  </div>);
+}
+
+function AIChat({file,toast}){
+  const[msgs,setMsgs]=useState([]);
+  const[input,setInput]=useState('');
+  const[loading,setLoading]=useState(false);
+  const histRef=useRef([]);
+  const send=()=>{
+    if(!input.trim()||loading)return;
+    const q=input.trim();setInput('');
+    setMsgs(m=>[...m,{role:'user',text:q}]);
+    setLoading(true);
+    const fd=new FormData();fd.append('file',file);fd.append('question',q);fd.append('history',JSON.stringify(histRef.current));
+    fetch(`${API}/api/ai/chat`,{method:'POST',body:fd}).then(r=>r.json()).then(d=>{
+      const ans=d.answer||d.message||'🚀 AI Chat is coming soon!';
+      setMsgs(m=>[...m,{role:'ai',text:ans}]);
+      histRef.current=[...histRef.current,{role:'user',content:q},{role:'assistant',content:ans}];
+    }).catch(()=>setMsgs(m=>[...m,{role:'ai',text:'Connection error. Please try again.'}])).finally(()=>setLoading(false));
+  };
+  return(<div className="ai-panel">
+    <div className="chat-msgs">
+      {msgs.length===0&&<div className="chat-msg chat-ai">👋 Upload a PDF and ask me anything — summaries, clauses, dates, figures, or any question you have.</div>}
+      {msgs.map((m,i)=><div key={i} className={`chat-msg ${m.role==='user'?'chat-user':'chat-ai'}`}>{m.text}</div>)}
+      {loading&&<div className="chat-msg chat-ai"><div className="ai-thinking"><div className="ai-dot"/><div className="ai-dot"/><div className="ai-dot"/></div></div>}
+    </div>
+    <div className="chat-inp-row">
+      <input className="chat-inp" placeholder="Ask anything about this document…" value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}}/>
+      <button className="chat-send" onClick={send} disabled={!input.trim()||loading}>Send</button>
+    </div>
+  </div>);
+}
+
+function AIExtract({file,toast}){
+  const[result,setResult]=useState(null);
+  const[loading,setLoading]=useState(false);
+  const run=()=>{
+    setLoading(true);setResult(null);
+    const fd=new FormData();fd.append('file',file);
+    fetch(`${API}/api/ai/invoice`,{method:'POST',body:fd}).then(r=>r.json()).then(d=>{
+      if(d.coming_soon)setResult('🚀 Data Extraction is coming soon!');
+      else setResult(JSON.stringify(d,null,2));
+    }).catch(()=>toast('❌','Error','Could not connect.')).finally(()=>setLoading(false));
+  };
+  return(<div>
+    <div className="submit-zone"><button className="btn-submit" disabled={!file||loading} onClick={run}>{loading?'⛏ Extracting…':'⛏ Extract Data Fields'}</button></div>
+    {result&&<div className="ai-panel"><div className="ai-result">{result}</div></div>}
+  </div>);
+}
+
+function WatermarkOpts({extra,setExtra}){
+  const wt=extra.wm_type||'text';
+  return(<div className="opts">
+    <div style={{marginBottom:14}}>
+      <label className="opt-label">Watermark Type</label>
+      <div style={{display:'flex',gap:8,marginTop:6}}>
+        {['text','image'].map(t=><button key={t} onClick={()=>setExtra(p=>({...p,wm_type:t}))} style={{flex:1,padding:'8px',borderRadius:'var(--r-sm)',background:wt===t?'var(--accent)':'var(--surface3)',border:'1px solid '+(wt===t?'var(--accent)':'var(--border)'),color:wt===t?'#fff':'var(--text2)',fontSize:13,fontWeight:600,cursor:'pointer',transition:'all 0.15s'}}>{t==='text'?'📝 Text':'🖼 Image'}</button>)}
+      </div>
+    </div>
+    {wt==='text'&&<div className="opt-grid">
+      <div><label className="opt-label">Text</label><input className="opt-inp" placeholder="CONFIDENTIAL" value={extra.text||'CONFIDENTIAL'} onChange={e=>setExtra(p=>({...p,text:e.target.value}))}/></div>
+      <div><label className="opt-label">Font Size</label><input className="opt-inp" type="number" value={extra.font_size||48} onChange={e=>setExtra(p=>({...p,font_size:e.target.value}))}/></div>
+      <div><label className="opt-label">Color</label><input className="opt-inp" type="color" value={extra.color||'#888888'} onChange={e=>setExtra(p=>({...p,color:e.target.value}))} style={{height:38,padding:'4px 8px'}}/></div>
+      <div><label className="opt-label">Opacity ({Math.round((extra.opacity||0.3)*100)}%)</label><input type="range" min="0.05" max="1" step="0.05" value={extra.opacity||0.3} onChange={e=>setExtra(p=>({...p,opacity:e.target.value}))} style={{width:'100%',marginTop:8}}/></div>
+      <div><label className="opt-label">Rotation</label><select className="opt-sel" value={extra.rotation||45} onChange={e=>setExtra(p=>({...p,rotation:e.target.value}))}>{[0,15,30,45,60,90].map(r=><option key={r} value={r}>{r}°</option>)}</select></div>
+      <div><label className="opt-label">Position</label><select className="opt-sel" value={extra.position||'center'} onChange={e=>setExtra(p=>({...p,position:e.target.value}))}><option value="center">Center</option><option value="tile">Tiled</option><option value="top-left">Top Left</option><option value="top-right">Top Right</option><option value="bottom-left">Bottom Left</option><option value="bottom-right">Bottom Right</option></select></div>
+    </div>}
+    {wt==='image'&&<div>
+      <label className="opt-label" style={{display:'block',marginBottom:8}}>Watermark Image</label>
+      <input type="file" accept="image/*" onChange={e=>setExtra(p=>({...p,wm_image:e.target.files[0]}))} style={{color:'var(--text2)',fontSize:13}}/>
+      <div className="opt-grid" style={{marginTop:12}}>
+        <div><label className="opt-label">Scale ({Math.round((extra.scale||0.3)*100)}%)</label><input type="range" min="0.1" max="0.9" step="0.05" value={extra.scale||0.3} onChange={e=>setExtra(p=>({...p,scale:e.target.value}))} style={{width:'100%',marginTop:8}}/></div>
+        <div><label className="opt-label">Opacity ({Math.round((extra.opacity||0.3)*100)}%)</label><input type="range" min="0.05" max="1" step="0.05" value={extra.opacity||0.3} onChange={e=>setExtra(p=>({...p,opacity:e.target.value}))} style={{width:'100%',marginTop:8}}/></div>
+      </div>
+    </div>}
+  </div>);
+}
+
+function ProtectOpts({extra,setExtra}){
+  const perms=[['allow_print','Allow Printing'],['allow_copy','Allow Copying'],['allow_edit','Allow Editing']];
+  return(<div className="opts">
+    <div className="opt-grid">
+      <div><label className="opt-label">User Password</label><input className="opt-inp" type="password" placeholder="Password to open…" value={extra.password||''} onChange={e=>setExtra(p=>({...p,password:e.target.value}))}/></div>
+      <div><label className="opt-label">Owner Password</label><input className="opt-inp" type="password" placeholder="Full access…" value={extra.owner_password||''} onChange={e=>setExtra(p=>({...p,owner_password:e.target.value}))}/></div>
+    </div>
+    <div style={{marginTop:14}}><label className="opt-label" style={{display:'block',marginBottom:8}}>Permissions</label>
+      <div className="perm-grid">{perms.map(([k,label])=>{const val=extra[k]!==false;return(<div key={k} className="perm-row"><span className="perm-label">{label}</span><div className={`toggle ${val?'on':''}`} onClick={()=>setExtra(p=>({...p,[k]:!val}))}/></div>);})}</div>
+    </div>
+  </div>);
+}
+
+function RedactOpts({extra,setExtra}){
+  const[term,setTerm]=useState('');
+  const terms=extra.terms||[];
+  const addTerm=()=>{if(term.trim()){setExtra(p=>({...p,terms:[...terms,term.trim()]}));setTerm('');}};
+  return(<div className="opts">
+    <div style={{marginBottom:14}}>
+      <label className="opt-label">Search Terms to Redact</label>
+      <div style={{display:'flex',gap:8,marginTop:6}}>
+        <input className="opt-inp" placeholder="e.g. John Doe, SSN…" value={term} onChange={e=>setTerm(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')addTerm();}} style={{flex:1}}/>
+        <button onClick={addTerm} style={{background:'var(--accent)',color:'#fff',padding:'9px 14px',borderRadius:'var(--r-sm)',fontSize:13,fontWeight:600,flexShrink:0,cursor:'pointer'}}>Add</button>
+      </div>
+      {terms.length>0&&<div style={{display:'flex',flexWrap:'wrap',gap:6,marginTop:10}}>
+        {terms.map((t,i)=><span key={i} style={{background:'rgba(239,68,68,0.1)',border:'1px solid rgba(239,68,68,0.2)',color:'var(--red)',fontSize:12,padding:'3px 10px',borderRadius:8,display:'flex',alignItems:'center',gap:6}}>
+          {t}<span style={{cursor:'pointer',fontWeight:700}} onClick={()=>setExtra(p=>({...p,terms:terms.filter((_,j)=>j!==i)}))}>×</span>
+        </span>)}
+      </div>}
+    </div>
+    <div><label className="opt-label">Fill Color</label>
+      <select className="opt-sel" style={{marginTop:6,width:'auto'}} value={extra.fill||'black'} onChange={e=>setExtra(p=>({...p,fill:e.target.value}))}>
+        <option value="black">Black ◼</option><option value="white">White ◻</option>
+      </select>
+    </div>
+  </div>);
+}
+
+function ComparePdfs({toast}){
+  const[fileA,setFileA]=useState(null);
+  const[fileB,setFileB]=useState(null);
+  const[loading,setLoading]=useState(false);
+  const[result,setResult]=useState(null);
+  const run=()=>{
+    if(!fileA||!fileB){toast('⚠️','Missing File','Upload both PDFs.');return;}
+    setLoading(true);setResult(null);
+    const fd=new FormData();fd.append('file_a',fileA);fd.append('file_b',fileB);
+    fetch(`${API}/api/compare-pdf`,{method:'POST',body:fd}).then(r=>r.json()).then(d=>{if(d.success)setResult(d);else toast('❌','Error',d.error||'Compare failed.');}).catch(()=>toast('❌','Error','Request failed.')).finally(()=>setLoading(false));
+  };
+  return(<div>
+    <div className="compare-grid">
+      {[['file_a','Original PDF',fileA,setFileA],['file_b','Revised PDF',fileB,setFileB]].map(([k,label,file,setter])=>(
+        <div key={k} className="dz" style={{padding:24}} onClick={()=>document.getElementById(`inp-${k}`).click()}>
+          <div className="dz-icon" style={{width:40,height:40}}>{file?'📄':'📂'}</div>
+          <div className="dz-h" style={{fontSize:14}}>{label}</div>
+          <div className="dz-s" style={{fontSize:12}}>{file?file.name:'Click to upload'}</div>
+          <input id={`inp-${k}`} type="file" accept="application/pdf" style={{display:'none'}} onChange={e=>setter(e.target.files[0])}/>
+        </div>
+      ))}
+    </div>
+    <div className="submit-zone"><button className="btn-submit" disabled={!fileA||!fileB||loading} onClick={run}>{loading?'🔍 Comparing…':'⇔ Compare Documents'}</button></div>
+    {result&&<div style={{marginTop:16}}>
+      <div className="diff-stats">
+        <span className="diff-chip" style={{background:'rgba(34,197,94,0.1)',color:'var(--green)'}}>Similarity: {Math.round(result.overall_similarity*100)}%</span>
+        <span className="diff-chip" style={{background:'rgba(34,197,94,0.08)',color:'var(--green)'}}>+{result.lines_added} added</span>
+        <span className="diff-chip" style={{background:'rgba(239,68,68,0.08)',color:'var(--red)'}}>-{result.lines_removed} removed</span>
+        <span className="diff-chip" style={{background:'var(--surface2)',color:'var(--text2)'}}>{result.pages_compared} pages</span>
+      </div>
+      <div style={{maxHeight:400,overflowY:'auto',display:'flex',flexDirection:'column',gap:10}}>
+        {(result.diffs||[]).slice(0,8).map(d=><div key={d.page} className="diff-page">
+          <div className="diff-page-head">
+            <span className="diff-page-num">PAGE {d.page}</span>
+            <span className={`diff-sim ${d.similarity>0.8?'good':'bad'}`}>{Math.round(d.similarity*100)}% match</span>
+          </div>
+          {d.identical?<div style={{fontSize:12,color:'var(--text3)',fontStyle:'italic'}}>No changes</div>:
+            (d.changes||[]).slice(0,4).map((c,i)=><div key={i} className={`diff-change ${c.type==='added'?'diff-add':c.type==='removed'?'diff-rem':'diff-chg'}`}>
+              {c.type==='added'?'+':(c.type==='removed'?'-':'~')} {((c.lines||c.new_lines)||[]).slice(0,2).join(' / ')}
+            </div>)
+          }
+        </div>)}
+      </div>
+    </div>}
+  </div>);
+}
+
+function ImagesToPdf({tool,toast,onResult}){
+  const[images,setImages]=useState([]);
+  const[loading,setLoading]=useState(false);
+  const[opts,setOpts]=useState({page_size:'a4',orientation:'portrait'});
+  const addImages=files=>{const valid=Array.from(files).filter(f=>f.type.startsWith('image/'));setImages(p=>[...p,...valid]);};
+  const submit=()=>{
+    if(!images.length)return;setLoading(true);
+    const fd=new FormData();images.forEach(f=>fd.append('files',f));Object.entries(opts).forEach(([k,v])=>fd.append(k,v));
+    fetch(`${API}${tool.endpoint}`,{method:'POST',body:fd}).then(r=>r.json()).then(d=>{if(d.success===false)toast('❌','Error',d.error||'Failed');else onResult(d);}).catch(()=>toast('❌','Error','Request failed.')).finally(()=>setLoading(false));
+  };
+  return(<div>
+    <div className="dz" onClick={()=>document.getElementById('img-inp').click()} onDragOver={e=>{e.preventDefault();e.currentTarget.classList.add('drag');}} onDragLeave={e=>e.currentTarget.classList.remove('drag')} onDrop={e=>{e.preventDefault();e.currentTarget.classList.remove('drag');addImages(e.dataTransfer.files);}}>
+      <div className="dz-icon">📸</div><div className="dz-h">Drop Images Here</div><div className="dz-s">or click to browse</div>
+      <div className="dz-chips"><span className="dz-chip">JPG</span><span className="dz-chip">PNG</span><span className="dz-chip">WebP</span><span className="dz-chip">GIF</span></div>
+      <input id="img-inp" type="file" multiple accept="image/*" style={{display:'none'}} onChange={e=>addImages(e.target.files)}/>
+    </div>
+    {images.length>0&&<div className="img-grid">{images.map((f,i)=><div key={i} className="img-thumb-box">
+      <img src={URL.createObjectURL(f)} alt={f.name}/>
+      <div className="img-thumb-rm" onClick={()=>setImages(p=>p.filter((_,j)=>j!==i))}>×</div>
+    </div>)}</div>}
+    <div className="opts" style={{marginTop:12}}><div className="opt-grid">
+      <div><label className="opt-label">Page Size</label><select className="opt-sel" value={opts.page_size} onChange={e=>setOpts(p=>({...p,page_size:e.target.value}))}><option value="a4">A4</option><option value="a3">A3</option><option value="letter">Letter</option><option value="legal">Legal</option><option value="fit">Fit to Image</option></select></div>
+      <div><label className="opt-label">Orientation</label><select className="opt-sel" value={opts.orientation} onChange={e=>setOpts(p=>({...p,orientation:e.target.value}))}><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></div>
+    </div></div>
+    <div className="submit-zone"><button className="btn-submit" disabled={!images.length||loading} onClick={submit}>{loading?'⚙️ Converting…':'📸 Convert to PDF'}</button></div>
+  </div>);
+}
+
+function DropZone({tool,onFiles}){
+  const[drag,setDrag]=useState(false);
+  const inputRef=useRef();
+  const accept=tool.multi==='img'?'image/*':'application/pdf';
+  const multiple=!!tool.multi&&tool.multi!=='compare';
+  const drop=e=>{e.preventDefault();setDrag(false);const files=Array.from(e.dataTransfer.files).filter(f=>tool.multi==='img'?f.type.startsWith('image/'):f.type==='application/pdf');if(files.length)onFiles(files);};
+  return(<div className={`dz ${drag?'drag':''}`} onClick={()=>inputRef.current.click()} onDragOver={e=>{e.preventDefault();setDrag(true);}} onDragLeave={()=>setDrag(false)} onDrop={drop}>
+    <div className="dz-icon">⬆</div>
+    <div className="dz-h">{multiple?'Drop Files Here':'Drop PDF Here'}</div>
+    <div className="dz-s">or click to browse · max 50MB</div>
+    <div className="dz-chips">{tool.multi==='img'?<><span className="dz-chip">JPG</span><span className="dz-chip">PNG</span><span className="dz-chip">WebP</span></>:<><span className="dz-chip">PDF</span>{multiple&&<span className="dz-chip">Multiple files</span>}</>}</div>
+    <input ref={inputRef} type="file" accept={accept} multiple={multiple} style={{display:'none'}} onChange={e=>onFiles(Array.from(e.target.files))}/>
+  </div>);
+}
+
+function Workspace({tool,onBack,toast}){
+  const[files,setFiles]=useState([]);
+  const[loading,setLoading]=useState(false);
+  const[progress,setProgress]=useState(0);
+  const[result,setResult]=useState(null);
+  const[extra,setExtra]=useState({});
+  const[opts,setOpts]=useState({});
+  const file=files[0]||null;
+
+  const addFiles=newFs=>{setResult(null);setProgress(0);if(tool.multi===true)setFiles(p=>[...p,...newFs]);else setFiles([newFs[0]]);};
+  const removeFile=i=>setFiles(p=>p.filter((_,j)=>j!==i));
+
+  const buildFD=useCallback(()=>{
+    const fd=new FormData();
+    if(tool.id==='watermark'){
+      fd.append('file',file);fd.append('type',extra.wm_type||'text');fd.append('text',extra.text||'CONFIDENTIAL');
+      fd.append('opacity',extra.opacity||0.3);fd.append('rotation',extra.rotation||45);
+      fd.append('position',extra.position||'center');fd.append('font_size',extra.font_size||48);fd.append('color',extra.color||'#888888');
+      if(extra.wm_image)fd.append('watermark_image',extra.wm_image);
+    } else if(tool.id==='protect'){
+      fd.append('file',file);fd.append('password',extra.password||'');fd.append('owner_password',extra.owner_password||'');
+      fd.append('allow_print',extra.allow_print!==false?'true':'false');fd.append('allow_copy',extra.allow_copy!==false?'true':'false');fd.append('allow_edit',extra.allow_edit!==false?'true':'false');
+    } else if(tool.id==='unlock'){
+      fd.append('file',file);fd.append('password',extra.password||'');
+    } else if(tool.id==='redact'){
+      fd.append('file',file);fd.append('mode','text');fd.append('terms',JSON.stringify(extra.terms||[]));fd.append('fill_color',extra.fill==='white'?'[1,1,1]':'[0,0,0]');
+    } else if(tool.id==='page-numbers'){
+      fd.append('file',file);fd.append('position',opts.position||'bottom-center');fd.append('font_size',opts.font_size||11);fd.append('start_num',opts.start_num||1);
+    } else if(tool.id==='crop'){
+      fd.append('file',file);fd.append('crop_box',JSON.stringify({x0:parseFloat(opts.x0)||0,y0:parseFloat(opts.y0)||0,x1:parseFloat(opts.x1)||595,y1:parseFloat(opts.y1)||842}));fd.append('use_percent',opts.use_percent?'true':'false');
+    } else if(tool.id==='compress'){
+      fd.append('file',file);fd.append('level',opts.level||'medium');
+    } else if(tool.id==='merge'){
+      files.forEach(f=>fd.append('files',f));
+    } else if(tool.id==='pdf-to-images'){
+      fd.append('file',file);fd.append('format',opts.format||'png');fd.append('dpi',opts.dpi||150);
+    } else if(tool.id==='pdf-to-word'){
+      fd.append('file',file);fd.append('detect_tables','true');
+    } else {
+      if(file)fd.append('file',file);
+    }
+    return fd;
+  },[files,file,tool,opts,extra]);
+
+  const submit=useCallback(async(extra_params={})=>{
+    if(!files.length)return;
+    if(tool.id==='protect'&&!extra.password){toast('⚠️','Password Required','Enter a password.');return;}
+    if(tool.id==='redact'&&!(extra.terms||[]).length){toast('⚠️','No Terms','Add at least one search term to redact.');return;}
+    setLoading(true);setProgress(10);setResult(null);
+    const fd=buildFD();
+    Object.entries(extra_params).forEach(([k,v])=>fd.append(k,v));
+    const prog=setInterval(()=>setProgress(p=>Math.min(p+7,88)),350);
+    try{
+      const resp=await fetch(`${API}${tool.endpoint}`,{method:'POST',body:fd});
+      const data=await resp.json();
+      clearInterval(prog);setProgress(100);
+      if(data.coming_soon){toast('🚀','Coming Soon',data.message||'Feature launching soon!');setResult({comingSoon:true});}
+      else if(data.file&&data.file.url){setResult({url:data.file.url,filename:data.file.filename||`output${tool.outExt||'.pdf'}`,meta:data});toast('✅','Done!','Your file is ready.');}
+      else if(data.error){toast('❌','Error',data.error);}
+      else{toast('⚠️','Unknown','Unexpected response. Check console.');}
+    }catch(e){clearInterval(prog);toast('❌','Network Error','Could not reach the server.');}
+    finally{setLoading(false);setProgress(0);}
+  },[files,file,tool,opts,extra,buildFD]);
+
+  const renderOpts=()=>{
+    if(tool.id==='compress')return(<div className="opts"><label className="opt-label">Compression Level</label><select className="opt-sel" style={{marginTop:6,width:'100%'}} value={opts.level||'medium'} onChange={e=>setOpts(p=>({...p,level:e.target.value}))}><option value="low">Low — best quality</option><option value="medium">Medium — balanced (default)</option><option value="high">High — maximum compression</option></select></div>);
+    if(tool.id==='pdf-to-images')return(<div className="opts"><div className="opt-grid"><div><label className="opt-label">Format</label><select className="opt-sel" value={opts.format||'png'} onChange={e=>setOpts(p=>({...p,format:e.target.value}))}><option value="png">PNG</option><option value="jpg">JPEG</option><option value="webp">WebP</option></select></div><div><label className="opt-label">DPI</label><select className="opt-sel" value={opts.dpi||150} onChange={e=>setOpts(p=>({...p,dpi:e.target.value}))}><option value="72">72 — screen</option><option value="150">150 — standard</option><option value="300">300 — print</option></select></div></div></div>);
+    if(tool.id==='watermark')return<WatermarkOpts extra={extra} setExtra={setExtra}/>;
+    if(tool.id==='protect')return<ProtectOpts extra={extra} setExtra={setExtra}/>;
+    if(tool.id==='unlock')return(<div className="opts"><label className="opt-label">Password (if known)</label><input className="opt-inp" type="password" placeholder="Enter PDF password…" value={extra.password||''} onChange={e=>setExtra(p=>({...p,password:e.target.value}))} style={{marginTop:6,width:'100%'}}/></div>);
+    if(tool.id==='redact')return<RedactOpts extra={extra} setExtra={setExtra}/>;
+    if(tool.id==='page-numbers')return(<div className="opts"><div className="opt-grid"><div><label className="opt-label">Position</label><select className="opt-sel" value={opts.position||'bottom-center'} onChange={e=>setOpts(p=>({...p,position:e.target.value}))}><option value="bottom-center">Bottom Center</option><option value="bottom-right">Bottom Right</option><option value="bottom-left">Bottom Left</option><option value="top-center">Top Center</option></select></div><div><label className="opt-label">Starting Number</label><input className="opt-inp" type="number" min="1" value={opts.start_num||1} onChange={e=>setOpts(p=>({...p,start_num:e.target.value}))}/></div></div></div>);
+    if(tool.id==='crop')return(<div className="opts"><div style={{fontSize:13,color:'var(--text2)',marginBottom:10}}>Enter crop box in PDF points (1 pt ≈ 0.353mm). Standard A4 = 595×842 pts.</div><div className="opt-grid"><div><label className="opt-label">Left (x0)</label><input className="opt-inp" type="number" placeholder="0" value={opts.x0||''} onChange={e=>setOpts(p=>({...p,x0:e.target.value}))}/></div><div><label className="opt-label">Top (y0)</label><input className="opt-inp" type="number" placeholder="0" value={opts.y0||''} onChange={e=>setOpts(p=>({...p,y0:e.target.value}))}/></div><div><label className="opt-label">Right (x1)</label><input className="opt-inp" type="number" placeholder="595" value={opts.x1||''} onChange={e=>setOpts(p=>({...p,x1:e.target.value}))}/></div><div><label className="opt-label">Bottom (y1)</label><input className="opt-inp" type="number" placeholder="842" value={opts.y1||''} onChange={e=>setOpts(p=>({...p,y1:e.target.value}))}/></div></div></div>);
+    return null;
+  };
+
+  // AI special workspaces
+  if(tool.visual==='ai-sum')return(<div className="ws"><button className="ws-back" onClick={onBack}>← Back to Tools</button><div><div className={`ws-icon ${tool.color}`}>{tool.icon}</div><div className="ws-title">{tool.name}</div><div className="ws-subtitle">{tool.desc}</div></div>
+    {!file?<DropZone tool={tool} onFiles={addFiles}/>:<><div className="file-list"><div className="file-row"><div className="file-thumb">📄</div><div className="file-info"><div className="file-name">{file.name}</div><div className="file-size">{fmtB(file.size)}</div></div><button className="file-rm" onClick={()=>setFiles([])}>✕</button></div></div><AISummarizer file={file} toast={toast}/></>}
+  </div>);
+  if(tool.visual==='ai-chat')return(<div className="ws"><button className="ws-back" onClick={onBack}>← Back to Tools</button><div><div className={`ws-icon ${tool.color}`}>{tool.icon}</div><div className="ws-title">{tool.name}</div><div className="ws-subtitle">{tool.desc}</div></div>
+    {!file?<DropZone tool={tool} onFiles={addFiles}/>:<><div className="file-list"><div className="file-row"><div className="file-thumb">📄</div><div className="file-info"><div className="file-name">{file.name}</div><div className="file-size">{fmtB(file.size)}</div></div><button className="file-rm" onClick={()=>setFiles([])}>✕</button></div></div><AIChat file={file} toast={toast}/></>}
+  </div>);
+  if(tool.visual==='ai-extract')return(<div className="ws"><button className="ws-back" onClick={onBack}>← Back to Tools</button><div><div className={`ws-icon ${tool.color}`}>{tool.icon}</div><div className="ws-title">{tool.name}</div><div className="ws-subtitle">{tool.desc}</div></div>
+    {!file?<DropZone tool={tool} onFiles={addFiles}/>:<><div className="file-list"><div className="file-row"><div className="file-thumb">📄</div><div className="file-info"><div className="file-name">{file.name}</div><div className="file-size">{fmtB(file.size)}</div></div><button className="file-rm" onClick={()=>setFiles([])}>✕</button></div></div><AIExtract file={file} toast={toast}/></>}
+  </div>);
+  if(tool.multi==='compare')return(<div className="ws"><button className="ws-back" onClick={onBack}>← Back to Tools</button><div><div className={`ws-icon ${tool.color}`}>{tool.icon}</div><div className="ws-title">{tool.name}</div><div className="ws-subtitle">{tool.desc}</div></div><ComparePdfs toast={toast}/></div>);
+  if(tool.multi==='img')return(<div className="ws"><button className="ws-back" onClick={onBack}>← Back to Tools</button><div><div className={`ws-icon ${tool.color}`}>{tool.icon}</div><div className="ws-title">{tool.name}</div><div className="ws-subtitle">{tool.desc}</div></div>
+    {result?(<div className="result"><div className="result-ico">✅</div><div className="result-h">PDF Created!</div><div><a className="btn-dl" href={result.url} download={result.filename}>⬇ Download PDF</a></div><button className="btn-again" onClick={()=>{setResult(null);}}>Convert another</button></div>):
+    <ImagesToPdf tool={tool} toast={toast} onResult={r=>{setResult({url:r.file&&r.file.url,filename:(r.file&&r.file.filename)||'document.pdf'});toast('✅','Done!','PDF created.');}}/>}
+  </div>);
+
+  return(<div className="ws">
+    <button className="ws-back" onClick={onBack}>← Back to Tools</button>
+    <div><div className={`ws-icon ${tool.color}`}>{tool.icon}</div><div className="ws-title">{tool.name}</div><div className="ws-subtitle">{tool.desc}</div></div>
+    {!result?(<>
+      {files.length===0&&<DropZone tool={tool} onFiles={addFiles}/>}
+      {files.length>0&&!tool.visual&&<div className="file-list">
+        {files.map((f,i)=><div key={i} className="file-row">
+          <div className="drag-handle">⠿</div>
+          <div className="file-thumb">📄</div>
+          <div className="file-info"><div className="file-name">{f.name}</div><div className="file-size">{fmtB(f.size)}</div></div>
+          <button className="file-rm" onClick={()=>removeFile(i)}>✕</button>
+        </div>)}
+        {tool.multi===true&&<div className="dz" style={{padding:'16px',marginTop:8,cursor:'pointer'}} onClick={()=>document.getElementById('add-more').click()}>
+          <div style={{fontSize:13,color:'var(--text3)'}}>+ Add more PDFs</div>
+          <input id="add-more" type="file" accept="application/pdf" multiple style={{display:'none'}} onChange={e=>addFiles(Array.from(e.target.files))}/>
+        </div>}
+      </div>}
+      {files.length>0&&tool.visual==='split'&&<VisualSplit file={file} onSubmit={submit} toast={toast}/>}
+      {files.length>0&&tool.visual==='delete'&&<VisualDelete file={file} onSubmit={submit} toast={toast}/>}
+      {files.length>0&&tool.visual==='reorder'&&<VisualReorder file={file} onSubmit={submit} toast={toast}/>}
+      {files.length>0&&tool.visual==='rotate'&&<VisualRotate file={file} onSubmit={submit} toast={toast}/>}
+      {files.length>0&&!tool.visual&&<>
+        {renderOpts()}
+        {loading&&<div className="progress-bar"><div className="progress-fill" style={{width:progress+'%'}}/></div>}
+        <div className="submit-zone"><button className="btn-submit" disabled={loading||!files.length} onClick={()=>submit()}>{loading?`⚙️ Processing… ${progress}%`:`${tool.icon} ${tool.name}`}</button></div>
+      </>}
+    </>):(
+      <div className="result">
+        {result.comingSoon?(<><div className="result-ico">🚀</div><div className="result-h">Coming Soon</div><div className="result-s">This feature launches very soon!</div><button className="btn-again" onClick={()=>setResult(null)}>Go Back</button></>):(<>
+          <div className="result-ico">✅</div>
+          <div className="result-h">Processing Complete!</div>
+          <div className="result-meta">
+            {result.meta?.pages&&<span className="result-chip">{result.meta.pages} pages</span>}
+            {result.meta?.reduction_pct&&<span className="result-chip">{result.meta.reduction_pct}% smaller</span>}
+            {result.meta?.page_count&&<span className="result-chip">{result.meta.page_count} pages</span>}
+            {result.meta?.file?.size_bytes&&<span className="result-chip">{Math.round(result.meta.file.size_bytes/1024)} KB</span>}
+            {result.meta?.warnings?.length>0&&<span className="result-chip" style={{color:'var(--amber)'}}>⚠ Repaired</span>}
+          </div>
+          <div><a className="btn-dl" href={result.url} download={result.filename}>⬇ Download {tool.outExt||'File'}</a></div>
+          <button className="btn-again" onClick={()=>{setResult(null);setFiles([]);setOpts({});setExtra({});}}>Process another file</button>
+        </>)}
+      </div>
+    )}
+  </div>);
+}
+
+function ToolCard({tool,onClick}){
+  const tagMap={new:'tag-new',ai:'tag-ai',visual:'tag-visual'};
+  return(<div className={`tool-card ${(tool.tags||[]).includes('new')?'nf':''}`} onClick={onClick}>
+    <div className={`tc-icon ${tool.color}`}>{tool.icon}</div>
+    <div className="tc-name">{tool.name}</div>
+    <div className="tc-desc">{tool.desc}</div>
+    {(tool.tags||[]).length>0&&<div className="tc-tags">{tool.tags.map(tag=><span key={tag} className={`tc-tag ${tagMap[tag]||'tag-new'}`}>{tag==='new'?'NEW':tag==='ai'?'AI':tag==='visual'?'Visual':tag.toUpperCase()}</span>)}</div>}
+  </div>);
+}
+
+function Homepage({onTool,stats}){
+  const[activeCat,setActiveCat]=useState('all');
+  const filtered=useMemo(()=>activeCat==='all'?ALL_TOOLS:ALL_TOOLS.filter(t=>t.cat===activeCat),[activeCat]);
+  const catGroups={organize:{label:'Organize & Manage',eyebrow:'Organize PDF'},convert:{label:'Convert & Export',eyebrow:'Convert PDF'},security:{label:'Security & Privacy',eyebrow:'Protect & Secure'},ai:{label:'AI-Powered Tools',eyebrow:'AI Intelligence'}};
+  const grouped=useMemo(()=>{if(activeCat!=='all')return null;const g={};ALL_TOOLS.forEach(t=>{if(!g[t.cat])g[t.cat]=[];g[t.cat].push(t);});return g;},[activeCat]);
+
+  return(<>
+    <div className="hero">
+      <div className="hero-bg"/><div className="hero-grid"/>
+      <div className="hero-in">
+        <div className="hero-badge"><span style={{width:6,height:6,borderRadius:'50%',background:'var(--accent2)',display:'inline-block'}}/>Enterprise PDF Platform · v5.0</div>
+        <h1 className="hero-h">Every PDF Tool<br/>You'll Ever Need</h1>
+        <p className="hero-sub">Merge, split, compress, edit, redact, sign, OCR and AI-summarize — all in one enterprise-grade platform. Fast, private, no account required.</p>
+        <div className="hero-actions">
+          <button className="btn-primary" onClick={()=>document.getElementById('tools')?.scrollIntoView({behavior:'smooth'})}>⚡ Explore All Tools</button>
+          <button className="btn-secondary" onClick={()=>document.getElementById('ai-sec')?.scrollIntoView({behavior:'smooth'})}>✦ AI Features →</button>
+        </div>
+        <div className="hero-stats">
+          <div className="h-stat"><div className="h-stat-n">{stats.pdfs_processed}</div><div className="h-stat-l">PDFs Processed</div></div>
+          <div className="h-stat"><div className="h-stat-n">{stats.global_users}</div><div className="h-stat-l">Active Users</div></div>
+          <div className="h-stat"><div className="h-stat-n">{stats.uptime}</div><div className="h-stat-l">Uptime SLA</div></div>
+          <div className="h-stat"><div className="h-stat-n">&lt;3s</div><div className="h-stat-l">Avg Processing</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div className="cat-strip" id="tools"><div className="cat-in">
+      {CATEGORIES.map(c=><button key={c.id} className={`cat-tab ${activeCat===c.id?'active':''}`} onClick={()=>setActiveCat(c.id)}>
+        <div className="cat-tab-dot" style={{background:c.color}}/>{c.label}
+      </button>)}
+    </div></div>
+
+    {grouped?Object.entries(grouped).map(([cat,tools])=>{
+      const def=catGroups[cat]||{label:cat,eyebrow:cat};
+      return(<section key={cat} className="tools-section"><div className="sec-in">
+        <div className="sec-eyebrow">{def.eyebrow}</div>
+        <h2 className="sec-h">{def.label}</h2>
+        <div className="tool-grid">{tools.map(t=><ToolCard key={t.id} tool={t} onClick={()=>onTool(t)}/>)}</div>
+      </div></section>);
+    }):<section className="tools-section"><div className="sec-in"><div className="tool-grid">{filtered.map(t=><ToolCard key={t.id} tool={t} onClick={()=>onTool(t)}/>)}</div></div></section>}
+
+    <div className="ai-banner" id="ai-sec"><div className="ai-banner-bg"/>
+      <div className="ai-banner-in">
+        <div>
+          <div className="ab-tag">✦ AI-Powered</div>
+          <div className="ab-h">Document Intelligence<br/>at Your Fingertips</div>
+          <div className="ab-sub">Ask questions, generate summaries, extract structured data, and get instant insights from any document using our built-in AI engine.</div>
+          <div className="ai-chips">
+            {['✦ AI Summarizer','💬 Chat with PDF','⛏ Data Extraction','📷 Smart OCR'].map(c=><div key={c} className="ai-chip"><div style={{width:6,height:6,borderRadius:'50%',background:'var(--pink)',flexShrink:0}}/>{c}</div>)}
+          </div>
+        </div>
+        <button className="btn-primary" onClick={()=>setActiveCat('ai')}>Explore AI Tools →</button>
+      </div>
+    </div>
+
+    <section className="tools-section" style={{paddingTop:0}}>
+      <div className="sec-in">
+        <div className="sec-eyebrow">Security & Privacy</div>
+        <h2 className="sec-h">Built for Enterprise Trust</h2>
+        <div className="trust-grid">
+          {[{ico:'🔒',t:'AES-256 Encryption',d:'Every file is encrypted in transit and at rest. Bank-grade security on every operation.'},{ico:'🛡',t:'Zero Data Retention',d:'Files are permanently deleted immediately after download. No storage, no exceptions.'},{ico:'⚡',t:'Isolated Processing',d:'Each job runs in a sandboxed environment with zero cross-contamination.'},{ico:'🌍',t:'GDPR Compliant',d:'No account required. No personal data collected. No tracking. Ever.'}].map(({ico,t,d})=>(
+            <div key={t} className="trust-card"><div className="trust-ico">{ico}</div><div className="trust-t">{t}</div><div className="trust-d">{d}</div></div>
+          ))}
+        </div>
+      </div>
+    </section>
+  </>);
+}
+
+function Footer(){return(
+  <footer><div className="ft-in">
+    <div className="ft-top">
+      <div>
+        <div className="ft-brand"><div className="ft-logo">⚡</div><span className="ft-word">PDF<em style={{color:'var(--accent2)',fontStyle:'normal'}}>forge</em></span></div>
+        <div className="ft-tag">Enterprise AI PDF platform trusted by 50,000+ users in 190+ countries. Fast, private, zero retention.</div>
+      </div>
+      <div className="ft-col"><div className="ft-h">Organize</div><ul>{['Merge PDFs','Split PDF','Delete Pages','Reorder Pages','Rotate Pages','Page Numbers'].map(l=><li key={l}><a href="#">{l}</a></li>)}</ul></div>
+      <div className="ft-col"><div className="ft-h">Security</div><ul>{['Protect PDF','Unlock PDF','Watermark PDF','Redact PDF','Compress PDF'].map(l=><li key={l}><a href="#">{l}</a></li>)}</ul></div>
+      <div className="ft-col"><div className="ft-h">Legal</div><ul>{[['Privacy Policy','/privacy-policy'],['Terms of Service','/terms-of-service'],['Cookie Policy','/cookie-policy'],['Help Center','/help-center']].map(([l,h])=><li key={l}><a href={h}>{l}</a></li>)}</ul></div>
+    </div>
+    <div className="ft-bot">
+      <div className="ft-copy">© 2025 <span>PDFforge</span> · All files auto-deleted after processing · Zero data retention</div>
+      <div className="ft-badges"><span className="ft-badge">🔒 AES-256</span><span className="ft-badge">🛡 GDPR</span><span className="ft-badge">⚡ 99.9% Uptime</span></div>
+    </div>
+  </div></footer>
+);}
+
+function App(){
+  const[activeTool,setActiveTool]=useState(null);
+  const[csModal,setCsModal]=useState(null);
+  const[stats,setStats]=useState(DEF_STATS);
+  const[toasts,addToast]=useToast();
+  useEffect(()=>{fetch(`${API}/api/analytics/config`).then(r=>r.json()).then(d=>{if(d)setStats(p=>({...p,...d}));}).catch(()=>{});},[]);
+  const selectTool=t=>{if(t.comingSoon){setCsModal(t);return;}setActiveTool(t);window.scrollTo({top:0,behavior:'smooth'});};
+  const goHome=()=>{setActiveTool(null);window.scrollTo({top:0,behavior:'smooth'});};
+
+  return(<div className="app">
+    <nav className="nav"><div className="nav-in">
+      <div className="logo" onClick={goHome}><div className="logo-mark">⚡</div><div className="logo-text">PDF<em>forge</em></div></div>
+      <div className="nav-cats">{['Organize','Convert','Security','AI Tools'].map(c=><button key={c} className="nav-cat">{c}</button>)}</div>
+      <div className="nav-r">
+        <div className="sys-dot"><div className="sys-pulse"/>All Systems Operational</div>
+        <button className="nav-btn" onClick={()=>{goHome();setTimeout(()=>document.getElementById('tools')?.scrollIntoView({behavior:'smooth'}),80);}}>Get Started Free</button>
+      </div>
+    </div></nav>
+    <div style={{flex:1}}>{activeTool?<Workspace tool={activeTool} onBack={goHome} toast={addToast}/>:<Homepage onTool={selectTool} stats={stats}/>}</div>
+    <Footer/>
+    <CSModal tool={csModal} onClose={()=>setCsModal(null)}/>
+    <Toasts list={toasts}/>
+  </div>);
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+<script src="/static/js/cookie-consent.js"></script>
+</body>
+</html>
